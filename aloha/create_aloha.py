@@ -294,6 +294,10 @@ in presence of majorana particle/flow violation"""
             except NameError as error:
                 logger.error('unknow type in Lorentz Evaluation:%s'%str(error))
                 raise ALOHAERROR('unknow type in Lorentz Evaluation: %s ' % str(error)) 
+            except Exception:
+                msg = 'unknow Exception in Lorentz Evaluation (%s):%s' %(str(lorentz), str(error))
+                logger.error(msg)
+                raise ALOHAERROR(msg)                 
             else:
                 self.kernel_tag = set(aloha_lib.KERNEL.use_tag)
         elif isinstance(self.routine_kernel,str):
@@ -674,7 +678,7 @@ class AbstractALOHAModel(dict):
         # Option
         self.explicit_combine = explicit_combine
         # Extract the model name if combined with restriction
-        model_name_pattern = re.compile("^(?P<name>.+)-(?P<rest>[\w\d_]+)$")
+        model_name_pattern = re.compile(r"^(?P<name>.+)-(?P<rest>[\w\d_]+)$")
         model_name_re = model_name_pattern.match(model_name)
         if model_name_re:
             name = model_name_re.group('name')
@@ -924,6 +928,7 @@ class AbstractALOHAModel(dict):
         
         for lor in lorentzlist:
             if not hasattr(self.model.lorentz, lor.name):
+                self.model.all_lorentz.append(lor)
                 setattr(self.model.lorentz, lor.name, lor)
     
     def compute_subset(self, data):
