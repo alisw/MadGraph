@@ -205,7 +205,7 @@ class TestMadSpin(unittest.TestCase):
         nb_dec = 0
         nb_notdec = 0 
         nb_muon = 0
-        pol = {0:0, -1:0,1:0}
+        pol = {0:0, -1:0,1:0, 9:9}
         for event in lhe:
             muon_in = 0
             self.assertEqual(event.nexternal, len(event))
@@ -226,6 +226,6 @@ class TestMadSpin(unittest.TestCase):
         self.assertEqual(nb_dec, 89)
         self.assertEqual(nb_muon, 0)
         import math
-        self.assertTrue(abs(pol[1]-pol[-1]) < 2 * math.sqrt(pol[1]))
-        self.assertTrue(pol[0] < pol[-1])
+        self.assertLess(abs(pol[1]-pol[-1]), 2 * math.sqrt(pol[1]))
+        self.assertLess(pol[0], pol[-1])
          

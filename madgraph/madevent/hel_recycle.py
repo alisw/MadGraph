@@ -200,6 +200,7 @@ class External(MathsObject):
     # Could get this from dag but I'm worried about preserving order
     wavs_same_leg = {}
     good_wav_combs = []
+    max_wav_num = 0 
 
     def __init__(self, arguments, old_name):
         super().__init__(arguments, old_name, 'external')
@@ -246,6 +247,7 @@ class External(MathsObject):
         else:
             cls.wavs_same_leg[ext_num] = new_wavfuncs
         
+        cls.max_wav_num = max( cls.max_wav_num, len(graph.external_wavs) + len(graph.internal_wavs))
         return new_wavfuncs
 
     @classmethod
@@ -696,7 +698,7 @@ class HelicityRecycler():
                     self.template_dict['helas_calls'] += self.unfold_helicities(
                         line, call_type)
 
-        self.template_dict['nwavefuncs'] = max(External.num_externals, Internal.max_wav_num)
+        self.template_dict['nwavefuncs'] = max(External.num_externals, Internal.max_wav_num, External.max_wav_num)
         # filter out uselless call
         for i in range(len(self.template_dict['helas_calls'])-1,-1,-1):
             obj = self.template_dict['helas_calls'][i]
@@ -837,7 +839,7 @@ def split_amps(line, new_amps):
                 spin = fct.split(None,1)[1][to_remove]
                 lines.append('%sP1N_%s(%s)' % (fct, to_remove+1, ', '.join(args)))
 
-            hel, iamp = re.findall('AMP\((\d+),(\d+)\)', amp_result)[0]
+            hel, iamp = re.findall(r'AMP\((\d+),(\d+)\)', amp_result)[0]
             hel_calculated.append(hel)
             #lines.append(' %(result)s = TMP(3) * W(3,%(w)s) + TMP(4) * W(4,%(w)s)+'
             #             % {'result': amp_result, 'w':  windex}) 

@@ -487,7 +487,7 @@ def runIOTests(arg=[''],update=True,force=0,synchronize=False):
                 if len(modifications['created'])>0:
                     print(colored%(31,"Some ref. files have been created; add "+\
                       "them to the revision with\n  "+
-                      "bzr add tests/input_files/IOTestsComparison"))
+                      "git add tests/input_files/IOTestsComparison"))
            
                 # Make sure to remove the BackUp files
                 filelist = glob.glob(os.path.join(_hc_comparison_files,
@@ -927,7 +927,7 @@ def bypass_for_py3(fct):
             
 if __name__ == "__main__":
 
-    help = """
+    help = r"""
     Detailed information about the IOTests at the wiki webpage:
 https://cp3.irmp.ucl.ac.be/projects/madgraph/wiki/DevelopmentPage/CodeTesting
 

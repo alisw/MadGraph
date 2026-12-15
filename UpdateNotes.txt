@@ -1,4 +1,93 @@
-Update notes for MadGraph5_aMC@NLO (in reverse time order)
+    Update notes for MadGraph5_aMC@NLO (in reverse time order)
+
+3.5.13 (05/01/26):
+  VD: fixing issue with custom functions that moving back to no custom functions was not correctly recompiling the code.
+  OM: change f2py interface to make madspin/reweighting compatible both above and below python3.12
+  OM: merge with the lastest version of the 2.9.x LTS (2.9.27) 
+      in particular fix a bug for event with discarded overweight (with RF)
+
+3.5.12 (30/10/25):
+  OM: Change in gensym to better determine which channel have impossible BW configuration. This removes many spurious warning.
+  OM: include bug fixing from LTS (2.9.26) --see below --
+
+3.5.11 (19/9/25):
+  RF: Fixed critical bug in FxFx merging, introduced in version 3.3.1. This resulted in too many negatively weighted events,
+      and too many high-pT jets. Particularly relevant for merging with up to 2 or 3 jets at NLO. Thanks to Lenart Jerala
+	  for pointing this out and testing the fixes.
+
+3.5.10 (13/9/25):
+  All: propagate bug fixing from 2.9.x version (up to 2.9.25)
+
+3.5.9 (4/6/25):
+  OM: Fixed an issue in fixed_fact_scale when set to T where sometimes some beam where kept on False (in assymetric beam context)
+  OM: Fixed a wrong scale assignment when beam#2 was dynamic but beam#1 was static (at LO)
+  ALL: Include fix from 2.9.24 (including support to GCC15 + bug in madspin with GCC13) 
+  OM: (thanks to SungBeom Cho) crash when running  multi_run during the merging of multiple lhe file if 
+      MadSpin was activated (if the BR was different of one). If the BR=1, the merging was going trough but 
+      the merged sample will contains both decay and undecay sample making that file pointless.
+
+3.5.8:
+  OM: Fix a quite serious bug introduced in 3.2.0:
+      The scale choice can in some cases be assigned in a assymetric way in precessence of mirror process
+      This was leading to an assymetric z -> -z production for LHC process.
+  OM: Fixing a gridpack issue that cross-section was wrongly reported in the comment of the banner
+      Thanks to Joon-Bin-Lee and the CMS validation team to have identified those two bugs.
+  OM: Include fix from LTS 2.9.23
+
+3.5.7 (29/11/24)
+  OM: Include fix from LTS 2.9.22
+
+3.5.6 (26/9/24):
+  OM: Include fix from LTS 2.9.21
+  OM: fixing gridpack with large number of events (issue with the new strategy of combining events)
+
+3.5.5 (17/06/24):
+     OM: Fix a bug in the new strategy of combining events.
+     OM: Allow slurm/condor cluster to specify the wall time of the jobs (cluster_walltime)
+     OM: add new (hidden) entry in the run_card to force to keep all the log file (keep_log)
+     OM: Fixing a matchbox issue (introduced in 2.9.0)
+     OM: Dynamical scale choice for NLO can now be set via custom_fcts (was bugged before)
+     OM: INclude fix from (other) LTS 2.9.20
+
+3.5.4 (05/04/23):
+      MZ+RF: Bug fixes:
+        1) a bug related to event-generation, when virtual corrections include more than one
+        coupling combination (so NLO QCD to SM processes were **not** affected), in particular 
+        when the coupling combinations have different sign. The contribution
+        from the virtual amplitude was wrongly accounted for, resulting in unphysical distributions.
+        Thanks to Haoquan Ren for reporting it.
+        2) a bug related to NLO EW corrections at lepton colliders, for initial-state FKS configuration.
+        Phase-space points for which the real-emission momentum generation was failing but the Born one
+        was passing were thrown away altogether.
+        Thanks to Riccardo Lubello for leading to the identification of the bug.
+      OM: Change the way restriction model work to be more agressive in the data structure.
+          This was trigger by the fact that the virtual was consider different if some unused lorentz structure
+          was left in the model/interaction. This allow to get back to the behaviour of the LTS version in term 
+          of number of directories for QCD processes and therefore gain disk area and speed-up the code.
+      OM: Change in the unweighting strategy for process with a large number of channel (>80). 
+          If you have deactivated the limit of number of open file (via the ulimit command) then the unweighting will be 
+          done in a single step in one core (typically the most efficient strategy).
+          If not possible, then  the unweighting will be done by packet of 80 channel in a multi-core way.
+          Then those packet will be merged together in a second step (single core).
+          In this second case the algorithm has also been made more agressive. 
+          Speed-up of factor 20 have been observed in some extreme cases.
+          Thanks to Mark Goodsell and Stephan Hageboeck, for pushing me on this and for your help.
+      OM: Python3.12 status:
+          - many (python) warning are raised when running with python3.12. Work is in progress (and will be very long) to 
+           remove all those warnings.
+          - f2py (needed for reweighting/madspin) is quite impacted the drop of disutils and typically fails to compile
+            with the meson backend. numpy version 2.x (not yet release) will be minimum for reweighting/madspin.
+      OM: Allow (back) LHE output in fixed-order format (thanks Gauthier)
+      OM: Change the internal representation of fixed_order card, that allow to use the set command to edit the card.
+          like for the param_card/run_card/...
+      OM: relax polarization restriction at NLO for massless particles.
+      SJ+OM: fix some issue with non saving correctly where fastjet was installed when installing it via MG5aMC install command
+      SJ: Fixing rivet running due to some library not correctly linked
+      OM: Include bug fix from 2.9.19
+
+3.5.3 (22/12/23)
+      OM: Include Bug fix from 2.9.18
+      OM: Update inner representation of the shower_card allowing to support any py8 parameter
 
 3.5.2 (08/11/23)
       MZ: fixing issue for 2>1 processes at NLO accuracy (like p p > Z [QCD])
@@ -139,6 +228,96 @@ Update notes for MadGraph5_aMC@NLO (in reverse time order)
             - EW<=X / EW^2<=X is equivalent to QED<=X / QED^2<=X
 
                         ** Long Term Stable Update **
+
+
+2.9.27 (05/01/26): LAST Bug fix for that LTS version
+   OM+RF: Fix an issue where overweight were discarded leading to some under-estimation 
+          of the tail (and of the error) 
+   OM: fix madspin onshell in the computation of the BR when multiple decay was present
+   OM: correct an issue with exrootanalysis when event file was deleted due to an unhandle flag on how file was unzip
+   OM: add warning message for python37,3.8,3.9
+   Alexander Puck Neuwirth: Fix quotes and permissions in PYTHIA8 script
+
+2.9.26 (30/10/25):
+  OM: setup the code to not print the python3.12 syntax warning anymore (still printed in debug mode)
+  OM: fix card edition issue when combining "set" and "edit" command
+  OM: fix some additional issue related to GCC15
+
+
+2.9.25 (11/9/25):
+  OM: (thanks to SungBeom Cho) crash when running  multi_run during the merging of multiple lhe file if 
+      MadSpin was activated (if the BR was different of one). If the BR=1, the merging was going trough but 
+      the merged sample will contains both decay and undecay sample making that file pointless.
+      (fixed first in 3.5.9)
+  OM (thanks to Julien for the help) fixing wrong color computation in presence of sextet where the color matrix
+     was wrong starting at 2>4
+
+2.9.24 (23/05/25)
+    OM: Fix Some compilation issue with GCC15 compiler
+    OM: Fix a serious bug in MadSpin where the benchmark use to generate the sample was ignored by MadSpin and it was using the default of the benchmark instead. This was clearly indicated by warning stating the fact that the default benchmark was used.
+        This bug is more compiler specific than madgraph specific, so this bug is likely present since MG5aMC v2.0.0 if you use a recent version of GCC (like GCC13 or GCC14)
+
+2.9.23 (14/03/25)
+    MZ:fix in pseudorapidity function in lhe_parser FourMomentum class (super minor issue) 
+
+2.9.22 (29/11/24):
+    OM: Fix a (NLO) issue if the environment variable was setting FFLAGS
+    OM: set auto_update X, now automatically set the configuration file (as it should).
+    OM: Fix a bug in helicity recycling with scan for rare case where a matrix element is first correct, then zero, then has a single helicity.
+        In that third case, the code was not recompiled correctly and was picking the wrong amplitude.
+        Thanks to Matteo Maltoni for finding such bug
+    OM: Starting support for python3.13, as for python3.12 functionallity like reweighting will not work with 2.9.x LTS branch.
+
+2.9.21 (26/9/24):
+    OM: Adding support for GCC14 (thanks to joequant)
+    OM: Fixing a rare issue within aloha where some generated code was not compiling
+    OM: Fix issue with Pythia8 when running in run_mode=0
+    OM: Fixing gnuplot related issue (when pythia8 was running)
+    OM: Avoid numerical inacuracy issue when the user were requested boost to the center of mass frame for non lorentz invariant amplitude
+    OM: Avoid to use sde=2 by default for more processes (like Drell-Yan)
+    
+2.9.20 (17/6/24):
+    OM: Fix a wrong syntax handling for decay chain like
+        generate ... > A A B  , B > ,  A >  , A >
+        where due to the different order in production (AAB) and in decay (BAA)
+        all A particle where decay with both decay mode, instead of their specific ones.
+        (present since v1.0.0)
+        Note this bug can still be present if A or B are multi-particles, in that case we advise to use
+        the same order for the production and decay syntax.
+    OM: Fix an issue with helicity recycling if some processes did not have available phase-space.
+        In some situation, the cross-section was reported as simply zero even if other processes where
+        kinematically allowed (thanks Sihyun Jeon)
+    OM: Improving the detection of cache invalidity for UFO model (thanks A. Valassi)
+    OM: Fix compilation of Stdhep on some unix machine (thanks jmcarcell)
+    OM: Fix an issue with the weight normalization when running PY8@LO
+
+
+2.9.19 (20/03/24):
+    OM: Fix a "cot" issue introduced in 2.9.18.
+    OM: Fixing some regular expression for the way fortran writter works.
+        The bugged expression was not spotted as problematic for the LTS version.
+    OM: Fix some compiler issue with modern compiler for rambo (standalone mode)
+    OM: Fix one rare bug for helicity recycling (case without propagator)
+
+2.9.18 (08/12/23):
+    OM: Fix a bug for processes extremelly close to threshold, where the 
+        the initial grid for some angle was wrongly biased towards \tetha=\pi.
+        In extreme case, the determination of the non-zero helicity was starting to 
+        remove helicity proportional to (1+\cos\theta) since theta was so close to \pi.
+        While the grid bias was corrected after the first iteration, the accidental removal of helicity
+        could lead to a bias in the cross-section. One way to detect if you are impacted by such bug is to 
+        run 5 times with different seed, if the cross-section fluctuates between two values then you are 
+        impacted by such issue.
+    OM: Implement better handling of the phase-space when you have a S-channel breit-wigner but that cut prevent 
+        such resonance to be onshell. (Thanks Sihyun Jeon)
+    OM: Implement better handling of the MMNL cut if the process has exactly two leptons (including neutrino).
+        This improves the phase-space integrator when MMNL is used for putting invariant mass cut on single W production
+    OM: Change the support of the function "cot" within ufo model to have it consistent with UFO convntion. 
+        It might potentially impact old UFO model, please contact us if this is the case    
+    OM: Fix a critical bug when exporting code with two different model where the second model was not correctly imported
+        (likely a python3 only bug)
+    OM: Fixing issue when using cluster_tmp_dir in multicore mode    
+    OM: add a warning concerning the status with python3.12        
 
 2.9.17(19/10/23):
     OM: change integration strategy (SDE=1) for width computation
